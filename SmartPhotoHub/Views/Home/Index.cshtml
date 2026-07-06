@@ -1,0 +1,122 @@
+﻿@model IEnumerable<SmartPhotoHub.Models.Photo>
+@{
+    ViewData["Title"] = "Галерея";
+    var q = ViewBag.Q as string;
+    var activeTag = ViewBag.Tag as string;
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0">
+        <i class="bi bi-images me-2 text-primary"></i>Галерея
+        @if (!string.IsNullOrEmpty(activeTag))
+        {
+            <span class="badge bg-primary ms-2">#@activeTag</span>
+        }
+    </h1>
+    <a asp-action="Upload" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>Додати фото
+    </a>
+</div>
+
+<!-- ── Глобальний текстовий пошук ──────────────────────────────────────── -->
+<form method="get" asp-action="Index" class="mb-4">
+    <div class="input-group shadow-sm">
+        <span class="input-group-text bg-white border-end-0">
+            <i class="bi bi-search text-muted"></i>
+        </span>
+        <input type="text" name="q" value="@q" class="form-control border-start-0 ps-0"
+               placeholder="Пошук за описом або тегом…" />
+        @if (!string.IsNullOrEmpty(activeTag))
+        {
+            <input type="hidden" name="tag" value="@activeTag" />
+        }
+        <button class="btn btn-primary px-4" type="submit">Знайти</button>
+        @if (!string.IsNullOrEmpty(q) || !string.IsNullOrEmpty(activeTag))
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-x-lg"></i>
+            </a>
+        }
+    </div>
+</form>
+
+@if (!string.IsNullOrEmpty(activeTag))
+{
+    <div class="alert alert-info py-2 mb-4">
+        <i class="bi bi-tag me-2"></i>
+        Показано фото з тегом <strong>#@activeTag</strong>.
+        <a asp-action="Index" asp-route-q="@q" class="ms-2 alert-link">Зняти фільтр</a>
+    </div>
+}
+
+<!-- ── Сітка фотографій (Bootstrap Cards) ─────────────────────────────── -->
+@if (!Model.Any())
+{
+    <div class="text-center text-muted py-5">
+        <i class="bi bi-camera display-1 d-block mb-3 opacity-25"></i>
+        <p class="fs-5">
+            @(string.IsNullOrEmpty(q) && string.IsNullOrEmpty(activeTag)
+                ? "Тут поки немає фото. Завантажте перше!"
+                : "За вашим запитом нічого не знайдено.")
+        </p>
+        <a asp-action="Upload" class="btn btn-primary mt-2">
+            <i class="bi bi-cloud-upload me-1"></i>Завантажити фото
+        </a>
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-xl-4 g-4">
+        @foreach (var photo in Model)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm photo-card">
+                    <div class="card-img-top-wrap">
+                        <img src="@photo.UrlPath"
+                             class="card-img-top"
+                             alt="@photo.Caption"
+                             loading="lazy" />
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        @if (!string.IsNullOrEmpty(photo.Caption))
+                        {
+                            <p class="card-text text-muted small mb-2">
+                                <i class="bi bi-stars text-warning me-1"></i>@photo.Caption
+                            </p>
+                        }
+
+                        <!-- ── Теги-баджі (кліковий фільтр) ──────────────────── -->
+                        <div class="mt-auto pt-2 d-flex flex-wrap gap-1">
+                            @foreach (var tag in photo.Tags.OrderBy(t => t.Name))
+                            {
+                                <a asp-action="Index"
+                                   asp-route-tag="@tag.Name"
+                                   asp-route-q="@q"
+                                   class="badge text-decoration-none tag-badge @(tag.Name == activeTag ? "bg-primary" : "bg-secondary bg-opacity-75 text-white")">
+                                    #@tag.Name
+                                </a>
+                            }
+                        </div>
+                    </div>
+                    <div class="card-footer d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="bi bi-clock me-1"></i>
+                            @photo.UploadedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                        </small>
+                        <form asp-action="Delete" asp-route-id="@photo.Id" method="post"
+                              onsubmit="return confirm('Видалити це фото?')">
+                            @Html.AntiForgeryToken()
+                            <button class="btn btn-link btn-sm text-danger p-0">
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <p class="text-muted small mt-3 text-end">
+        Знайдено: <strong>@Model.Count()</strong> фото
+    </p>
+}

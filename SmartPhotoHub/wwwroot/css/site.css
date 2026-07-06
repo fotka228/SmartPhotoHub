@@ -1,0 +1,62 @@
+
+
+:root {
+    --card-radius: 12px;
+    --img-height: 220px;
+}
+
+body {
+    background-color: #f8f9fa;
+}
+
+.photo-card {
+    border: none;
+    border-radius: var(--card-radius);
+    transition: transform .2s ease, box-shadow .2s ease;
+    overflow: hidden;
+}
+
+    .photo-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(0,0,0,.12) !important;
+    }
+
+.card-img-top-wrap {
+    height: var(--img-height);
+    overflow: hidden;
+    background: #e9ecef;
+}
+
+    .card-img-top-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform .3s ease;
+    }
+
+.photo-card:hover .card-img-top-wrap img {
+    transform: scale(1.04);
+}
+
+.tag-badge {
+    font-size: .72rem;
+    padding: .25em .55em;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: opacity .15s;
+}
+
+    .tag-badge:hover {
+        opacity: .8;
+    }
+
+.input-group .form-control:focus {
+    box-shadow: none;
+    border-color: #86b7fe;
+}
+
+@media (max-width: 576px) {
+    :root {
+        --img-height: 180px;
+    }
+}
